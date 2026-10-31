@@ -1,0 +1,319 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/26.0.16 Chrome/132.0.6834.196 Electron/34.2.0 Safari/537.36" version="26.0.16">
+  <diagram id="s2" name="Homepage recs sequence">
+    <mxGraphModel dx="875" dy="524" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2150" pageHeight="1320" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c1" value="&lt;b&gt;Session 2 – Homepage recommendations for a returning user (hybrid: precomputed top-K + live Qdrant query)&lt;/b&gt;" style="text;html=1;fontSize=16;align=left;verticalAlign=middle;" parent="1" vertex="1">
+          <mxGeometry x="10" y="5" width="2110" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" value="&lt;b&gt;REAL-TIME REQUEST PATH&lt;/b&gt; (the user waits) – assumed P95 target 300 ms" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;opacity=40;verticalAlign=top;align=left;spacingLeft=8;fontColor=#1565C0;" parent="1" vertex="1">
+          <mxGeometry x="10" y="105" width="2110" height="640" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="&lt;b&gt;BACKGROUND INGESTION &amp; BATCH PATH&lt;/b&gt; (async, user never waits)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;opacity=40;verticalAlign=top;align=left;spacingLeft=8;fontColor=#E65100;" parent="1" vertex="1">
+          <mxGeometry x="10" y="760" width="2110" height="460" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="Online user" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;fontStyle=1;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="25" y="50" width="130" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" style="endArrow=none;dashed=1;html=1;strokeColor=#9E9E9E;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="90" y="98" as="sourcePoint" />
+            <mxPoint x="90" y="1230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c6" value="Channel (Mobile / Website)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;fontStyle=1;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="175" y="50" width="130" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" style="endArrow=none;dashed=1;html=1;strokeColor=#9E9E9E;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="240" y="98" as="sourcePoint" />
+            <mxPoint x="240" y="1230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c8" value="API VPN Gateway" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;fontStyle=1;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="325" y="50" width="130" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" style="endArrow=none;dashed=1;html=1;strokeColor=#9E9E9E;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="390" y="98" as="sourcePoint" />
+            <mxPoint x="390" y="1230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c10" value="E-commerce Service" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;fontStyle=1;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="475" y="50" width="130" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" style="endArrow=none;dashed=1;html=1;strokeColor=#9E9E9E;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="540" y="98" as="sourcePoint" />
+            <mxPoint x="540" y="1230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c12" value="Recommendation Engine" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;fontStyle=1;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="625" y="50" width="130" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" style="endArrow=none;dashed=1;html=1;strokeColor=#9E9E9E;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="690" y="98" as="sourcePoint" />
+            <mxPoint x="690" y="1230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c14" value="Feature Store (Feast) online + offline" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;fontStyle=1;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="775" y="50" width="130" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" style="endArrow=none;dashed=1;html=1;strokeColor=#9E9E9E;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="840" y="98" as="sourcePoint" />
+            <mxPoint x="840" y="1230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c16" value="Vector DB (Qdrant)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1565C0;fontStyle=1;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="925" y="50" width="130" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" style="endArrow=none;dashed=1;html=1;strokeColor=#9E9E9E;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="990" y="98" as="sourcePoint" />
+            <mxPoint x="990" y="1230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c18" value="E-commerce DB" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontStyle=1;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="1075" y="50" width="130" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" style="endArrow=none;dashed=1;html=1;strokeColor=#9E9E9E;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1140" y="98" as="sourcePoint" />
+            <mxPoint x="1140" y="1230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c20" value="Debezium (CDC)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontStyle=1;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="1225" y="50" width="130" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c21" style="endArrow=none;dashed=1;html=1;strokeColor=#9E9E9E;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1290" y="98" as="sourcePoint" />
+            <mxPoint x="1290" y="1230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c22" value="Kafka" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontStyle=1;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="1375" y="50" width="130" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c23" style="endArrow=none;dashed=1;html=1;strokeColor=#9E9E9E;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1440" y="98" as="sourcePoint" />
+            <mxPoint x="1440" y="1230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c24" value="Flink" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontStyle=1;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="1525" y="50" width="130" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c25" style="endArrow=none;dashed=1;html=1;strokeColor=#9E9E9E;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1590" y="98" as="sourcePoint" />
+            <mxPoint x="1590" y="1230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c26" value="CDP" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontStyle=1;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="1675" y="50" width="130" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c27" style="endArrow=none;dashed=1;html=1;strokeColor=#9E9E9E;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1740" y="98" as="sourcePoint" />
+            <mxPoint x="1740" y="1230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c28" value="Airflow" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontStyle=1;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="1825" y="50" width="130" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c29" style="endArrow=none;dashed=1;html=1;strokeColor=#9E9E9E;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1890" y="98" as="sourcePoint" />
+            <mxPoint x="1890" y="1230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c30" value="Embedding models" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontStyle=1;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="1975" y="50" width="130" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c31" style="endArrow=none;dashed=1;html=1;strokeColor=#9E9E9E;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2040" y="98" as="sourcePoint" />
+            <mxPoint x="2040" y="1230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c32" value="1. Open homepage" style="html=1;endArrow=block;endFill=1;strokeColor=#1565C0;fontColor=#1565C0;fontSize=11;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="90" y="150" as="sourcePoint" />
+            <mxPoint x="240" y="150" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c33" value="1. GET /home + JWT  (~10 ms)" style="html=1;endArrow=block;endFill=1;strokeColor=#1565C0;fontColor=#1565C0;fontSize=11;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="240" y="185" as="sourcePoint" />
+            <mxPoint x="390" y="185" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c34" value="2. Validated request  (~10 ms)" style="html=1;endArrow=block;endFill=1;strokeColor=#1565C0;fontColor=#1565C0;fontSize=11;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="390" y="220" as="sourcePoint" />
+            <mxPoint x="540" y="220" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c35" value="3. Get recs (user ID)  (~5 ms)" style="html=1;endArrow=block;endFill=1;strokeColor=#1565C0;fontColor=#1565C0;fontSize=11;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="540" y="255" as="sourcePoint" />
+            <mxPoint x="690" y="255" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c36" value="4. Read last-visit date + online features + precomputed top-K  (~10 ms)" style="html=1;endArrow=block;endFill=1;strokeColor=#1565C0;fontColor=#1565C0;fontSize=11;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="690" y="290" as="sourcePoint" />
+            <mxPoint x="840" y="290" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c37" value="features + stored list" style="html=1;endArrow=block;endFill=1;strokeColor=#1565C0;fontColor=#1565C0;fontSize=11;labelBackgroundColor=#FFFFFF;dashed=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="840" y="325" as="sourcePoint" />
+            <mxPoint x="690" y="325" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c38" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#424242;" parent="1" vertex="1">
+          <mxGeometry x="635" y="350" width="430" height="320" as="geometry" />
+        </mxCell>
+        <mxCell id="c39" value="&lt;b&gt;alt&lt;/b&gt; [first visit today]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EEEEEE;strokeColor=#424242;fontSize=11;align=left;spacingLeft=4;" parent="1" vertex="1">
+          <mxGeometry x="635" y="350" width="190" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="c40" value="5a. Return precomputed top-K (no Qdrant call). Total ≈ 40 ms" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontColor=#1565C0;fontSize=10;align=left;spacingLeft=4;" parent="1" vertex="1">
+          <mxGeometry x="682" y="380" width="150" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c41" style="endArrow=none;dashed=1;html=1;strokeColor=#424242;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="635" y="430" as="sourcePoint" />
+            <mxPoint x="1065" y="430" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c42" value="[later visit today]" style="text;html=1;fontSize=11;align=left;spacingLeft=4;fontStyle=2;" parent="1" vertex="1">
+          <mxGeometry x="635" y="432" width="190" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="c43" value="5b. User tower → user vector  (~15 ms)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontColor=#1565C0;fontSize=10;align=left;spacingLeft=4;" parent="1" vertex="1">
+          <mxGeometry x="682" y="460" width="150" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="c44" value="6. ANN query: user vector → top-K  (~30 ms)" style="html=1;endArrow=block;endFill=1;strokeColor=#1565C0;fontColor=#1565C0;fontSize=11;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="690" y="520" as="sourcePoint" />
+            <mxPoint x="990" y="520" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c45" value="7. ~500 candidate IDs + scores" style="html=1;endArrow=block;endFill=1;strokeColor=#1565C0;fontColor=#1565C0;fontSize=11;labelBackgroundColor=#FFFFFF;dashed=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="990" y="555" as="sourcePoint" />
+            <mxPoint x="690" y="555" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c46" value="8. Rank with online features, filter out-of-stock / bought, keep top N  (~50 ms)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontColor=#1565C0;fontSize=10;align=left;spacingLeft=4;" parent="1" vertex="1">
+          <mxGeometry x="682" y="580" width="150" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="c47" value="Later-visit total ≈ 150 ms + return ≈ 170 ms &lt; 300 ms P95" style="text;html=1;fontSize=10;fontColor=#1565C0;align=left;" parent="1" vertex="1">
+          <mxGeometry x="780" y="640" width="260" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c48" value="9. Ranked product list" style="html=1;endArrow=block;endFill=1;strokeColor=#1565C0;fontColor=#1565C0;fontSize=11;labelBackgroundColor=#FFFFFF;dashed=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="690" y="690" as="sourcePoint" />
+            <mxPoint x="540" y="690" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c49" value="" style="html=1;endArrow=block;endFill=1;strokeColor=#1565C0;fontColor=#1565C0;fontSize=11;labelBackgroundColor=#FFFFFF;dashed=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="540" y="705" as="sourcePoint" />
+            <mxPoint x="390" y="705" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c50" value="" style="html=1;endArrow=block;endFill=1;strokeColor=#1565C0;fontColor=#1565C0;fontSize=11;labelBackgroundColor=#FFFFFF;dashed=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="390" y="720" as="sourcePoint" />
+            <mxPoint x="240" y="720" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c51" value="9. Homepage rendered  (~10 ms)" style="html=1;endArrow=block;endFill=1;strokeColor=#1565C0;fontColor=#1565C0;fontSize=11;labelBackgroundColor=#FFFFFF;dashed=1;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="240" y="735" as="sourcePoint" />
+            <mxPoint x="90" y="735" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c52" value="B1. binlog (cart, order changes)" style="html=1;endArrow=block;endFill=1;strokeColor=#E65100;fontColor=#E65100;fontSize=11;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1140" y="800" as="sourcePoint" />
+            <mxPoint x="1290" y="800" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c53" value="B2. CDC events" style="html=1;endArrow=block;endFill=1;strokeColor=#E65100;fontColor=#E65100;fontSize=11;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1290" y="835" as="sourcePoint" />
+            <mxPoint x="1440" y="835" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c54" value="B3. Domain events: cart, checkout, login" style="html=1;endArrow=block;endFill=1;strokeColor=#E65100;fontColor=#E65100;fontSize=11;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="540" y="870" as="sourcePoint" />
+            <mxPoint x="1440" y="870" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c55" value="B3b. Clickstream: clicks, product views (MISSING in baseline)" style="html=1;endArrow=block;endFill=1;strokeColor=#C62828;fontColor=#C62828;fontSize=11;labelBackgroundColor=#FFFFFF;dashed=1;strokeWidth=2;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="240" y="905" as="sourcePoint" />
+            <mxPoint x="1440" y="905" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c56" value="B4. Sink: carts, orders, logins, feedback" style="html=1;endArrow=block;endFill=1;strokeColor=#E65100;fontColor=#E65100;fontSize=11;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1440" y="940" as="sourcePoint" />
+            <mxPoint x="1740" y="940" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c57" value="B5. Stream events" style="html=1;endArrow=block;endFill=1;strokeColor=#E65100;fontColor=#E65100;fontSize=11;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1440" y="975" as="sourcePoint" />
+            <mxPoint x="1590" y="975" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c58" value="B5. Real-time session features: last visit, items viewed today (MISSING in baseline)" style="html=1;endArrow=block;endFill=1;strokeColor=#C62828;fontColor=#C62828;fontSize=11;labelBackgroundColor=#FFFFFF;dashed=1;strokeWidth=2;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1590" y="1005" as="sourcePoint" />
+            <mxPoint x="840" y="1005" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c59" value="B6. Nightly ETL DAG" style="html=1;endArrow=block;endFill=1;strokeColor=#E65100;fontColor=#E65100;fontSize=11;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1890" y="1045" as="sourcePoint" />
+            <mxPoint x="1740" y="1045" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c60" value="B6. Features offline → online sync; retrain two-tower + ranking models" style="html=1;endArrow=block;endFill=1;strokeColor=#E65100;fontColor=#E65100;fontSize=11;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1890" y="1075" as="sourcePoint" />
+            <mxPoint x="840" y="1075" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c61" value="B7. Embedding refresh DAG (changed products via Product CDC)" style="html=1;endArrow=block;endFill=1;strokeColor=#E65100;fontColor=#E65100;fontSize=11;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1890" y="1110" as="sourcePoint" />
+            <mxPoint x="2040" y="1110" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c62" value="B7. Item embeddings → upsert" style="html=1;endArrow=block;endFill=1;strokeColor=#E65100;fontColor=#E65100;fontSize=11;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2040" y="1140" as="sourcePoint" />
+            <mxPoint x="990" y="1140" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c63" value="B8. Nightly top-K for recently active users only, keyed by user ID (reuses online store)" style="html=1;endArrow=block;endFill=1;strokeColor=#E65100;fontColor=#E65100;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=2;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1890" y="1180" as="sourcePoint" />
+            <mxPoint x="840" y="1180" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c64" value="&lt;b&gt;Legend:&lt;/b&gt; blue = real-time path (numbers 1–9, est. latency per hop) · orange = background path (B1–B8) · &amp;nbsp;dashed arrow = response. Never touched by this flow: Campaigns, Segments, Products (fixed offers), Analytics Engine, Customer Insights Dashboard, Feedback Service, WhatsApp, Churn, Sentiment, RFM/CLV models, GPT-OSS / vLLM / Qwen / Llama. Operational E-commerce DB is never queried on the real-time path." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#9E9E9E;align=left;spacingLeft=8;fontSize=11;" parent="1" vertex="1">
+          <mxGeometry x="10" y="1245" width="2110" height="60" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

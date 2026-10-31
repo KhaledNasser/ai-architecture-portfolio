@@ -15,13 +15,15 @@ This repo follows the course session by session. It records the design decisions
 - Identifiable customer data must stay in-region; external AI services only receive masked data.
 - Identity/payment data and analytics data are stored separately.
 - Chat replies must be real-time; campaign generation can run in scheduled batches.
-- Audience volume is moderate, so a single PostgreSQL database with a vector extension is sufficient at launch.
+- From Session 2 onward, designs follow the course's To-Be baseline architecture (Kafka, Flink, Airflow, CDP, Feast, Qdrant). Qdrant replaces the PostgreSQL vector extension chosen in Session 1.
+- Homepage recommendations target an assumed P95 latency of 300 ms.
 
 ## Session Progress
 
 | Session | Mini assignment | Deliverables |
 |---------|-----------------|--------------|
 | 1 | **Governance pack**: architecture principles, ADRs, ARB checklist, and an automated guardrail | [Wiki page](docs/01-governance-pack.md) · [Architecture diagram](diagrams/01-marketing-ai-governance.drawio) |
+| 2 | **Use-case flow view**: homepage recommendations for a returning user | [Notes](docs/02-homepage-recommendations.md) · [Data-flow diagram](diagrams/02-homepage-recommendations-flow.drawio) · [Sequence diagram](diagrams/02-homepage-recommendations-sequence.drawio) |
 
 ### Session 1: Governance Pack
 
@@ -32,11 +34,21 @@ Defines the rules the system must follow before it is built.
 - **ARB checklist** covering security, privacy (PDPL), evals, cost, and human oversight.
 - **Automated guardrail**: a CI check that blocks configuration changes violating the principles.
 
+### Session 2: Homepage Recommendations Flow
+
+Traces one personalization use case through the baseline architecture, separating the real-time request path from the background ingestion and batch path.
+
+- **Two diagram versions**: a color-coded data-flow view (real-time in blue, background in orange, gaps in red) and a sequence view with one lifeline per system.
+- **Options compared**: precomputed top-K vs. a live Qdrant vector query, judged on latency, cost, operational DB load, and freshness.
+- **Decision: hybrid.** The first visit of the day serves a precomputed top-K list stored in the online Feature Store; later visits run a live two-tower retrieval in Qdrant plus ranking. The operational E-commerce DB is never queried on the real-time path.
+- **Over-engineering check**: clickstream events and Flink session features are missing from the baseline; the online Feature Store is reused instead of adding a new store; campaign, churn, sentiment, and LLM components are not needed for this flow.
+- **Latency budget**: about 40 ms for a first visit and 170 ms for a later visit, within the 300 ms P95 target.
+
 ## Repository Structure
 
 | Folder | Contents |
 |--------|----------|
-| [`docs/`](docs/) | Session notes, one file per session (`01-governance-pack.md`, …) |
+| [`docs/`](docs/) | Session notes, one file per session (`01-governance-pack.md`, `02-homepage-recommendations.md`, …) |
 | [`diagrams/`](diagrams/) | Architecture diagrams, as exported PNG/SVG plus the editable source files |
 | [`adr/`](adr/) | Architecture Decision Records, one per decision (`0001-model-hosting.md`, …) |
 | [`capstone/`](capstone/) | Final architecture document (PDF) and presentation slides |
