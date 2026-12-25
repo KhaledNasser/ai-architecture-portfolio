@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document Assistant PoC</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2430; --muted:#6b7380; --line:#e3e6eb;
+          --blue:#1565c0; --pink:#ad1457; --green:#2e7d32; --orange:#e65100; --red:#c62828; }
+  * { box-sizing:border-box } body { margin:0; font:14px/1.45 system-ui, "Segoe UI", Tahoma, sans-serif; background:var(--bg); color:var(--ink) }
+  header { display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:10px 16px; background:var(--card); border-bottom:1px solid var(--line) }
+  header h1 { font-size:15px; margin:0 12px 0 0 } select, button, input, textarea { font:inherit }
+  button { border:1px solid var(--line); background:#fff; border-radius:6px; padding:6px 10px; cursor:pointer }
+  button.primary { background:var(--blue); color:#fff; border-color:var(--blue) }
+  .toggle { display:flex; gap:4px; align-items:center; color:var(--muted) }
+  main { display:grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); gap:12px; padding:12px 16px; height:calc(100vh - 56px) }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; display:flex; flex-direction:column; min-height:0 }
+  .card h2 { font-size:13px; margin:0; padding:8px 12px; border-bottom:1px solid var(--line); color:var(--muted); text-transform:uppercase; letter-spacing:.04em }
+  #chat { flex:1; overflow:auto; padding:12px; display:flex; flex-direction:column; gap:8px }
+  .msg { max-width:85%; padding:8px 11px; border-radius:10px; white-space:pre-wrap; unicode-bidi:plaintext }
+  .user { align-self:flex-end; background:#e3f2fd } .assistant { align-self:flex-start; background:#f1f3f5 }
+  .agent { align-self:flex-start; background:#e8f5e9; border:1px solid #c8e6c9 }
+  .src { font-size:12px; color:var(--muted); margin-top:4px } .status { color:var(--muted); font-style:italic; font-size:12px; padding:0 12px 6px }
+  form { display:flex; gap:8px; padding:10px; border-top:1px solid var(--line) } form input { flex:1; padding:8px; border:1px solid var(--line); border-radius:6px }
+  #side { display:flex; flex-direction:column; gap:12px; min-height:0 } #trace, #queue { overflow:auto; padding:10px 12px; font-size:12.5px }
+  .hop { display:flex; justify-content:space-between; border-bottom:1px dashed var(--line); padding:2px 0 } .kv b { color:var(--muted); font-weight:600 }
+  .pill { display:inline-block; padding:1px 7px; border-radius:10px; font-size:11.5px; color:#fff; background:var(--blue) }
+  .chunk { border-left:3px solid var(--blue); padding:3px 8px; margin:4px 0; background:#fafbfc; unicode-bidi:plaintext }
+  .ho { border:1px solid var(--line); border-radius:6px; padding:8px; margin-bottom:8px } .ho textarea { width:100%; min-height:70px; margin:6px 0 }
+  @media (max-width: 860px) { main { grid-template-columns:1fr; height:auto } #chat { min-height:50vh } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Arabic Document &amp; Brochure Assistant <span style="color:var(--muted);font-weight:400">PoC</span></h1>
+  <label>Signed in as <select id="who"></select></label>
+  <label id="clientWrap" hidden>Working on client <select id="client"></select></label>
+  <button id="newChat">New conversation</button>
+  <span class="toggle"><input type="checkbox" id="groqDown"><label for="groqDown">Simulate Groq outage</label></span>
+  <span class="toggle"><input type="checkbox" id="qdrantDown"><label for="qdrantDown">Simulate Qdrant outage</label></span>
+</header>
+<main>
+  <section class="card"><h2>Conversation</h2><div id="chat"></div><div class="status" id="status"></div>
+    <form id="f"><input id="q" autocomplete="off" placeholder="اكتب سؤالك… / Type your question…"><button class="primary">Send</button></form>
+  </section>
+  <div id="side">
+    <section class="card" style="flex:1.4"><h2>Trace (last message)</h2><div id="trace">Send a message to see each hop.</div></section>
+    <section class="card" id="queueCard" style="flex:1" hidden><h2>Hand-off queue (human in the loop)</h2><div id="queue"></div></section>
+  </div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+let users = [], token = "", convId = "", poll = null, seen = 0;
+const H = () => ({"Authorization": "Bearer " + token, "Content-Type": "application/json"});
+const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+function bubble(cls, text, sources) {
+  const d = document.createElement("div"); d.className = "msg " + cls; d.dir = "auto"; d.textContent = text;
+  if (sources && sources.length) { const s = document.createElement("div"); s.className = "src";
+    s.textContent = "Sources: " + sources.map(x => `${x.doc_id} p${x.page}`).join(", "); d.appendChild(s); }
+  $("#chat").appendChild(d); $("#chat").scrollTop = 1e9; return d;
+}
+
+async function newConversation() {
+  const r = await fetch("/v1/conversations", {method:"POST", headers:H()}); convId = (await r.json()).conversation_id;
+  $("#chat").innerHTML = ""; seen = 0; $("#trace").textContent = "Send a message to see each hop.";
+  clearInterval(poll); poll = setInterval(pollAgentReplies, 3000);
+}
+
+async function pollAgentReplies() {   // customer sees an agent's approved reply appear
+  const r = await fetch(`/v1/conversations/${convId}`, {headers:H()}); if (!r.ok) return;
+  const agentTurns = (await r.json()).turns.filter(t => t.speaker === "agent");
+  agentTurns.slice(seen).forEach(t => bubble("agent", "Team member: " + t.text_masked)); seen = agentTurns.length;
+}
+
+function renderTrace(t) {
+  const hops = Object.entries(t.hops || {}).map(([k,v]) => `<div class="hop"><span>${esc(k)}</span><b>${v} ms</b></div>`).join("");
+  const i = t.info || {}; const kv = (k,v) => v === undefined ? "" : `<div class="kv"><b>${k}:</b> ${esc(typeof v === "object" ? JSON.stringify(v) : v)}</div>`;
+  const chunks = (i.chunks || []).map(c => `<div class="chunk" dir="auto"><span class="pill">${esc(c.doc_id)} p${c.page}</span> score ${c.score}<br>${esc(c.text.slice(0,220))}…</div>`).join("");
+  $("#trace").innerHTML = `<div><b>Per-hop latency</b></div>${hops}<br>` +
+    kv("Intent", i.intent) + kv("Short-circuit", i.short_circuit) + kv("Standalone query (C2)", i.standalone_query) +
+    kv("Sub-queries", (i.sub_queries||[]).length ? i.sub_queries : undefined) + kv("Router model", i.router_model) +
+    kv("Guard layer", i.guard_layer) + kv("Blocked", i.block_reason) + kv("Tool", i.tool) +
+    kv("Answer model", i.model ? `${i.provider}:${i.model}` : undefined) + kv("Failover used", i.failover) +
+    kv("Fallback", i.fallback) + kv("Chunks removed by policy re-check", i.filtered_out_after_search) +
+    kv("Hand-off", i.handoff_id) + (chunks ? `<br><b>Top chunks after re-rank</b>${chunks}` : "");
+}
+
+async function send(text) {
+  bubble("user", text); const out = bubble("assistant", ""); $("#status").textContent = "…";
+  const body = {text}; if (!$("#clientWrap").hidden) body.client_id = $("#client").value;
+  const r = await fetch(`/v1/conversations/${convId}/messages`, {method:"POST", headers:H(), body:JSON.stringify(body)});
+  const reader = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+  while (true) { const {done, value} = await reader.read(); if (done) break; buf += dec.decode(value, {stream:true});
+    let i; while ((i = buf.indexOf("\n\n")) >= 0) { const line = buf.slice(0, i); buf = buf.slice(i + 2);
+      if (!line.startsWith("data:")) continue; const e = JSON.parse(line.slice(5));
+      if (e.type === "status") $("#status").textContent = {typing:"Assistant is typing…", searching:"Searching your documents…", writing:"Writing the answer…"}[e.text] || e.text;
+      if (e.type === "token") { out.textContent += e.text; $("#chat").scrollTop = 1e9; }
+      if (e.type === "final") { out.remove(); bubble("assistant", e.text, e.sources); }
+      if (e.type === "trace") renderTrace(e);
+    } }
+  $("#status").textContent = ""; if (!$("#queueCard").hidden) loadQueue();
+}
+
+async function loadQueue() {
+  const r = await fetch("/v1/handoffs", {headers:H()}); const items = r.ok ? await r.json() : [];
+  $("#queue").innerHTML = items.length ? "" : "No open hand-offs.";
+  for (const h of items) {
+    const d = document.createElement("div"); d.className = "ho";
+    d.innerHTML = `<b>#${h.id}</b> · ${esc(h.customer_id)} · ${esc(h.reason)}<div class="src" dir="auto" style="white-space:pre-wrap">${esc(h.summary)}</div>
+      <textarea dir="auto" placeholder="Reply to the customer…"></textarea>
+      <button data-a="draft">Draft with AI</button> <button class="primary" data-a="send">Approve &amp; send</button>`;
+    const ta = d.querySelector("textarea");
+    d.querySelector('[data-a="draft"]').onclick = async () => { ta.value = "Drafting…";
+      const x = await (await fetch(`/v1/handoffs/${h.id}/draft`, {method:"POST", headers:H()})).json(); ta.value = x.draft; };
+    d.querySelector('[data-a="send"]').onclick = async () => { if (!ta.value.trim()) return;
+      await fetch(`/v1/handoffs/${h.id}/approve`, {method:"POST", headers:H(), body:JSON.stringify({text:ta.value})}); loadQueue(); };
+    $("#queue").appendChild(d);
+  }
+}
+
+async function switchUser() {
+  token = $("#who").value; const u = users.find(x => x.token === token); const isAgent = u.role === "agent";
+  $("#clientWrap").hidden = !isAgent; $("#queueCard").hidden = !isAgent;
+  $("#client").innerHTML = (u.clients || []).map(c => `<option>${c}</option>`).join("");
+  await newConversation(); if (isAgent) loadQueue();
+}
+
+async function simulate() {
+  await fetch("/v1/admin/simulate", {method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({groq_down: $("#groqDown").checked, qdrant_down: $("#qdrantDown").checked})});
+}
+
+(async () => {
+  users = await (await fetch("/v1/users")).json();
+  $("#who").innerHTML = users.map(u => `<option value="${u.token}">${esc(u.display)} (${u.role})</option>`).join("");
+  $("#who").onchange = switchUser; $("#newChat").onclick = newConversation;
+  $("#groqDown").onchange = simulate; $("#qdrantDown").onchange = simulate;
+  $("#f").onsubmit = e => { e.preventDefault(); const t = $("#q").value.trim(); if (t) { $("#q").value = ""; send(t); } };
+  await switchUser();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+{
+  "C-1001": {"name": "Customer A (fictional)", "contract_status": "Active", "renewal_date": "2027-03-31", "outstanding_sar": 0},
+  "C-1002": {"name": "Customer B (fictional)", "contract_status": "Expiring", "renewal_date": "2026-12-31", "outstanding_sar": 12000}
+}

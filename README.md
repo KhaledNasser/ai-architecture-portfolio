@@ -4,7 +4,33 @@ My coursework and capstone for the **AI Architecture Design**.
 
 This repo follows the course session by session. It records the design decisions I made, the reasons behind them, and how they add up to a final system architecture.
 
-📘 **Solution Design Document:** [SDD Arabic Document and Brochure QA Assistant.docx](SDD%20Arabic%20Document%20and%20Brochure%20QA%20Assistant.docx) · [Markdown version](SDD%20Arabic%20Document%20and%20Brochure%20QA%20Assistant.md)
+## 🎓 Capstone: Arabic Document & Brochure Assistant
+
+An in-Kingdom RAG assistant that answers **customers and support agents** from a company's own contracts and brochures, in Arabic and English, with page-level citations, safe human hand-off, failover, and an automated release gate.
+
+| Deliverable | Link |
+|---|---|
+| 🎬 **Demo video (4 min)** | [Watch on YouTube](https://youtu.be/5aOK742kKRY) |
+| 📄 **Architecture document** (8 pages, Sections A–E) | [capstone/architecture-document.pdf](capstone/architecture-document.pdf) · [source](capstone/architecture-document.md) |
+| 🖥️ **Walkthrough slides** (10 slides) | [capstone/walkthrough-slides.pdf](capstone/walkthrough-slides.pdf) |
+| 🗺️ **Big-picture diagrams** | [Technical overview](diagrams/00-overview.png) · [Executive overview](diagrams/00-executive-overview.png) |
+| 🧱 **C4 + hooks diagrams** (`.drawio` + `.png`) | [C1 Context](diagrams/C1-context.png) · [C2 Deployment](diagrams/C2-deployment.png) · [C3 Dual path](diagrams/C3-dual-path.png) · [E Agentic hooks](diagrams/E-agentic-hooks.png) |
+| 🧭 **Decisions** | [ADRs 0001–0008](adr/) · [Decision log D-01 … D-29](capstone/decision-log.md) |
+| 📚 **Detailed sections** | [A Framing & governance](capstone/sections/A-framing-governance.md) · [B Architecture](capstone/sections/B-architecture.md) · [C Data, context & capacity](capstone/sections/C-data-context-capacity.md) · [D Security & evals](capstone/sections/D-security-evals.md) · [E Agentic hooks](capstone/sections/E-agentic-hooks.md) |
+| ⚙️ **Runnable PoC** | [poc/](poc/) (setup and demo script in [poc/README.md](poc/README.md)) |
+| ✅ **Evaluation** | 10 golden cases, 28 unit tests, **RELEASE PASS**; all six runs recorded in [poc/evals/EVAL_LOG.md](poc/evals/EVAL_LOG.md) |
+
+![Big picture](diagrams/00-overview.png)
+
+**Key decisions at a glance**
+- **Privacy first (PDPL):** in-Kingdom processing, hash-on-write for personal identifiers, retrieval filtered by role and scope, PII masked before and after the model.
+- **One pipeline, two policy profiles:** customers see only their own contracts; agents see only their assigned clients (ADR-0004).
+- **Grounded or silent:** every answer cites document and page, otherwise "I don't know" or a hand-off to a human who approves the reply.
+- **Degrade, never fail:** an LLM Gateway fails over from GPT-OSS 120B on GroqCloud KSA to Qwen; search outages get a token-free fallback.
+- **Latency:** status in under 300 ms, first answer token ≤ 2 s in production (GPU re-ranker), sentence-buffered streaming.
+- **Agentic-ready:** versioned tool contracts with RBAC; a warranty-claim write tool is declared, approval-gated and disabled until Round 2.
+
+📘 **Earlier Solution Design Document (Session 5):** [SDD Arabic Document and Brochure QA Assistant.docx](SDD%20Arabic%20Document%20and%20Brochure%20QA%20Assistant.docx). The capstone architecture document supersedes it where they differ.
 
 ## Scenario
 
@@ -21,15 +47,17 @@ This repo follows the course session by session. It records the design decisions
 - Homepage recommendations target an assumed P95 latency of 300 ms.
 - The RAG assistant (Session 4) serves internal sales and support agents; the LLM (GPT-OSS 120B) is called via API, and any cloud vision service must offer in-region hosting under a data processing agreement.
 - From Session 5, all LLM calls go through an internal LLM Gateway; the primary and failover models run in two data centers in different regions of the same country.
+- **Capstone:** the assistant serves both customers and agents (two policy profiles). GPT-OSS 120B runs on GroqCloud's KSA region; small tasks (router, guard) use GPT-OSS 20B and Safeguard 20B, replacing the Session 5 Qwen + LoRA plan (ADR-0007). All company data in the PoC is fictional ("Rimal Cooling").
 
 ## Session Progress
 
 | Session | Mini assignment | Deliverables |
 |---------|-----------------|--------------|
-| 1 | **Governance pack**: architecture principles, ADRs, ARB checklist, and an automated guardrail | [Wiki page](docs/01-governance-pack.md) · [Architecture diagram](diagrams/01-marketing-ai-governance.drawio) |
-| 2 | **Use-case flow view**: homepage recommendations for a returning user | [Notes](docs/02-homepage-recommendations.md) · [Data-flow diagram](diagrams/02-homepage-recommendations-flow.drawio) · [Sequence diagram](diagrams/02-homepage-recommendations-sequence.drawio) |
-| 4 | **End-to-end RAG chatbot**: Arabic scanned-document and brochure Q&A | [Notes](docs/04-arabic-doc-rag.md) · [Architecture diagram](diagrams/04-arabic-doc-rag.drawio) |
-| 5 | **Service deployment & multi-turn context engineering** | [Notes](docs/05-deployment-architecture.md) · [Deployment + Evaluation diagram](diagrams/05-deployment-architecture-v2.drawio) · [Context view](diagrams/00-context-view.drawio) · [As-is view](diagrams/00-as-is-view.drawio) |
+| 1 | **Governance pack**: architecture principles, ADRs, ARB checklist, and an automated guardrail | [Wiki page](docs/governance_pack_wiki.md) · [Architecture diagram](diagrams/marketing_ai_governance_architecture.drawio) |
+| 2 | **Use-case flow view**: homepage recommendations for a returning user | [Notes](docs/Session%202%20Homepage%20Recommendations%20Flow%20Notes.docx) · [Data-flow diagram](diagrams/02-homepage-recommendations-flow2.drawio) · [Sequence diagram](diagrams/02-homepage-recommendations-sequence.drawio) |
+| 4 | **End-to-end RAG chatbot**: Arabic scanned-document and brochure Q&A | [Notes](docs/Session%204%20Arabic%20Scanned-Document%20%26%20Brochure%20Q%26A%20%E2%80%94%20RAG%20Architecture.docx) · [Architecture diagram](diagrams/04-arabic-doc-rag.drawio) |
+| 5 | **Service deployment & multi-turn context engineering** | [Notes](docs/Session%205%20Service%20Deployment%20and%20Multi-Turn%20Context%20Engineering.docx) · [Deployment + Evaluation diagram](diagrams/05-deployment-architecture-v2.drawio) · [Context view](diagrams/00-context-view.drawio) · [As-is view](diagrams/00-as-is-view.drawio) |
+| Capstone | **Final architecture + PoC** | [Architecture document](capstone/architecture-document.pdf) · [Slides](capstone/walkthrough-slides.pdf) · [PoC](poc/) · [Demo video](https://youtu.be/5aOK742kKRY) |
 
 ### Session 1: Governance Pack
 
@@ -76,16 +104,18 @@ Turns the Session 4 pipelines into a deployable service architecture, and docume
 
 | Folder | Contents |
 |--------|----------|
-| *(root)* | `README.md` and the Solution Design Document (`.docx` and `.md`) |
-| [`docs/`](docs/) | Session notes, one file per session (`01-governance-pack.md`, `02-homepage-recommendations.md`, `04-arabic-doc-rag.md`, `05-deployment-architecture.md`, …) |
-| [`diagrams/`](diagrams/) | Architecture diagrams, as exported PNG/SVG plus the editable source files |
-| [`adr/`](adr/) | Architecture Decision Records, one per decision (`0001-model-hosting.md`, …) |
-| [`capstone/`](capstone/) | Final architecture document (PDF) and presentation slides |
+| *(root)* | `README.md` and the Session 5 Solution Design Document (`.docx`) |
+| [`docs/`](docs/) | Session notes (governance wiki page and one `.docx` per session) |
+| [`diagrams/`](diagrams/) | All diagrams as editable `.drawio`, capstone ones also as `.png`. Capstone diagrams use the `00-`, `C1-`/`C2-`/`C3-` and `E-` prefixes; earlier session diagrams keep their original names |
+| [`adr/`](adr/) | Capstone Architecture Decision Records 0001–0008 (Nygard format) |
+| [`capstone/`](capstone/) | Architecture document (PDF + source), walkthrough slides, detailed sections A–E, decision log |
+| [`poc/`](poc/) | Runnable slice: FastAPI service, ingestion, evals (golden set, runner, eval log) and tests |
 
 ## How to Read This Repo
 
-1. **Start with the scenario and assumptions** above for context, or read the **SDD** for the complete design in one document.
-2. **Follow `docs/` in order** to see how the design developed over the sessions.
-3. **Check `adr/`** for the reasoning and trade-offs behind each major decision.
-4. **Look at `diagrams/`** for the visual architecture.
-5. **Finish with `capstone/`** for the complete final design.
+1. **Short on time?** Watch the [demo video](https://youtu.be/5aOK742kKRY) and read the [architecture document](capstone/architecture-document.pdf).
+2. **Start with the scenario and assumptions** above for context.
+3. **Follow `docs/` in order** to see how the design developed over the sessions.
+4. **Check `adr/`** and the [decision log](capstone/decision-log.md) for the reasoning and trade-offs behind each major decision.
+5. **Look at `diagrams/`** for the visual architecture.
+6. **Finish with `capstone/`** for the complete final design, then run the PoC in `poc/`.
